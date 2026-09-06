@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Employee {
+  id          Int       @id @default(autoincrement())
+  name        String
+  mobile      String?
+  joiningDate DateTime?
+  notes       String?
+  isActive    Boolean   @default(true)
+  
+  productions Production[]
+  advances    Advance[]
+  payments    Payment[]
+}
+
+model Loom {
+  id          Int       @id @default(autoincrement())
+  loomNumber  String    @unique
+  status      String    @default("Active")
+  
+  productions Production[]
+}
+
+model Product {
+  id          Int       @id @default(autoincrement())
+  name        String    // e.g., "Size 5", "Fabric A"
+  
+  productions Production[]
+}
+
+model WageRate {
+  id            Int       @id @default(autoincrement())
+  employeeId    Int?
+  loomId        Int?
+  productId     Int?
+  ratePerPiece  Float
+  effectiveFrom DateTime
+}
+
+model Production {
+  id          Int      @id @default(autoincrement())
+  date        DateTime
+  employeeId  Int
+  loomId      Int
+  productId   Int
+  pieces      Float
+  kg          Float
+  rateApplied Float    // Historical rate locked in at time of entry
+  wage        Float    // Calculated as pieces * rateApplied
+  
+  employee Employee @relation(fields: [employeeId], references: [id])
+  loom     Loom     @relation(fields: [loomId], references: [id])
+  product  Product  @relation(fields: [productId], references: [id])
+}
+
+model Advance {
+  id         Int      @id @default(autoincrement())
+  date       DateTime
+  employeeId Int
+  amount     Float
+  note       String?
+  
+  employee Employee @relation(fields: [employeeId], references: [id])
+}
+
+model Payment {
+  id         Int      @id @default(autoincrement())
+  date       DateTime
+  employeeId Int
+  amount     Float    // This is the "JAMA"
+  bonusAdded Float    // Bonus given during this payment period
+  grey       String?  // Optional fields from Excel
+  pattern    String?
+  majuri     String?
+  note       String?
+  
+  employee Employee @relation(fields: [employeeId], references: [id])
+}
+
+model Settings {
+  id              Int   @id @default(autoincrement())
+  bonusPercentage Float @default(4.0)
+}
