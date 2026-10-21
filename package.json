@@ -4,13 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && prisma db push --accept-data-loss && next build",
     "start": "next start",
     "lint": "eslint",
     "electron:dev": "concurrently -k \"next dev\" \"wait-on tcp:3000 && electron .\"",
     "electron:build": "next build && electron-builder",
     "electron:pack": "electron-builder --dir",
-    "electron:dist": "electron-builder --win --x64"
+    "electron:dist": "electron-builder --win --x64",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",

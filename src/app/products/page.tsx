@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation'
 
-export default function ProductsPage() {
+export const dynamic = 'force-dynamic'
+
+export default function Page() {
   redirect('/management?tab=products')
 }

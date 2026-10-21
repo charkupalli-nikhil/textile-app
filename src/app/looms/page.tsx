@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation'
 
-export default function LoomsPage() {
+export const dynamic = 'force-dynamic'
+
+export default function Page() {
   redirect('/management?tab=looms')
 }
