@@ -15,17 +15,20 @@ model Employee {
   notes       String?
   isActive    Boolean   @default(true)
   
-  productions Production[]
-  advances    Advance[]
-  payments    Payment[]
+  productions   Production[]
+  advances      Advance[]
+  payments      Payment[]
+  assignedLooms Loom[]       @relation("AssignedLooms")
 }
 
 model Loom {
-  id          Int       @id @default(autoincrement())
-  loomNumber  String    @unique
-  status      String    @default("Active")
+  id                 Int          @id @default(autoincrement())
+  loomNumber         String       @unique
+  status             String       @default("Active")
+  assignedEmployeeId Int?
+  assignedEmployee   Employee?    @relation("AssignedLooms", fields: [assignedEmployeeId], references: [id])
   
-  productions Production[]
+  productions        Production[]
 }
 
 model Product {
@@ -54,6 +57,7 @@ model Production {
   kg          Float
   rateApplied Float    // Historical rate locked in at time of entry
   wage        Float    // Calculated as pieces * rateApplied
+  category    String?  // e.g. 'Grey' or 'Pattern'
   
   employee Employee @relation(fields: [employeeId], references: [id])
   loom     Loom     @relation(fields: [loomId], references: [id])

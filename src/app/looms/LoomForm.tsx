@@ -4,8 +4,9 @@ import { useState } from 'react'
 import { addLoom } from '@/app/actions'
 import { useRouter } from 'next/navigation'
 
-export default function LoomForm() {
+export default function LoomForm({ employees = [] }: { employees?: any[] }) {
   const [loomNumber, setLoomNumber] = useState('')
+  const [assignedEmployeeId, setAssignedEmployeeId] = useState('')
   const [loading, setLoading] = useState(false)
   const router = useRouter()
 
@@ -13,8 +14,12 @@ export default function LoomForm() {
     e.preventDefault()
     setLoading(true)
     try {
-      await addLoom({ loomNumber })
+      await addLoom({ 
+        loomNumber,
+        assignedEmployeeId: assignedEmployeeId ? Number(assignedEmployeeId) : null
+      })
       setLoomNumber('')
+      setAssignedEmployeeId('')
       router.refresh()
     } catch (error) {
       console.error(error)
@@ -37,6 +42,23 @@ export default function LoomForm() {
           placeholder="e.g. 1212"
         />
       </div>
+
+      <div>
+        <label className="block text-sm font-medium text-slate-700 mb-1">Assign to Person (Optional)</label>
+        <select 
+          value={assignedEmployeeId} 
+          onChange={e => setAssignedEmployeeId(e.target.value)}
+          className="w-full px-3 py-2 border rounded-lg bg-slate-50"
+        >
+          <option value="">Unassigned</option>
+          {employees.map((emp: any) => (
+            <option key={emp.id} value={emp.id}>
+              {emp.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
       <button 
         type="submit" 
         disabled={loading || !loomNumber}

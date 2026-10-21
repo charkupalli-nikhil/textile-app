@@ -5,35 +5,69 @@ import { revalidatePath } from 'next/cache'
 
 // Employees
 export async function getEmployees() {
-  return prisma.employee.findMany({ orderBy: { id: 'desc' } })
+  return prisma.employee.findMany({ 
+    include: { assignedLooms: true },
+    orderBy: { id: 'desc' } 
+  })
 }
 
 export async function addEmployee(data: { name: string, mobile?: string, joiningDate?: Date, notes?: string }) {
   const result = await prisma.employee.create({ data })
   revalidatePath('/employees')
+  revalidatePath('/management')
   return result
 }
 
 export async function updateEmployee(id: number, data: { name?: string, mobile?: string, joiningDate?: Date, notes?: string, isActive?: boolean }) {
   const result = await prisma.employee.update({ where: { id }, data })
   revalidatePath('/employees')
+  revalidatePath('/management')
   return result
 }
 
 // Looms
 export async function getLooms() {
-  return prisma.loom.findMany({ orderBy: { loomNumber: 'asc' } })
+  return prisma.loom.findMany({ 
+    include: { assignedEmployee: true },
+    orderBy: { loomNumber: 'asc' } 
+  })
 }
 
-export async function addLoom(data: { loomNumber: string, status?: string }) {
-  const result = await prisma.loom.create({ data })
+export async function addLoom(data: { loomNumber: string, status?: string, assignedEmployeeId?: number | null }) {
+  const result = await prisma.loom.create({ 
+    data: {
+      loomNumber: data.loomNumber,
+      status: data.status || 'Active',
+      assignedEmployeeId: data.assignedEmployeeId ? Number(data.assignedEmployeeId) : null
+    }
+  })
   revalidatePath('/looms')
+  revalidatePath('/management')
   return result
 }
 
-export async function updateLoom(id: number, data: { loomNumber?: string, status?: string }) {
-  const result = await prisma.loom.update({ where: { id }, data })
+export async function updateLoom(id: number, data: { loomNumber?: string, status?: string, assignedEmployeeId?: number | null }) {
+  const result = await prisma.loom.update({ 
+    where: { id }, 
+    data: {
+      ...(data.loomNumber ? { loomNumber: data.loomNumber } : {}),
+      ...(data.status ? { status: data.status } : {}),
+      ...(data.assignedEmployeeId !== undefined ? { assignedEmployeeId: data.assignedEmployeeId ? Number(data.assignedEmployeeId) : null } : {})
+    } 
+  })
   revalidatePath('/looms')
+  revalidatePath('/management')
+  return result
+}
+
+export async function assignLoomToEmployee(loomId: number, employeeId: number | null) {
+  const result = await prisma.loom.update({
+    where: { id: loomId },
+    data: { assignedEmployeeId: employeeId ? Number(employeeId) : null }
+  })
+  revalidatePath('/looms')
+  revalidatePath('/management')
+  revalidatePath('/production')
   return result
 }
 
@@ -45,6 +79,7 @@ export async function getProducts() {
 export async function addProduct(data: { name: string }) {
   const result = await prisma.product.create({ data })
   revalidatePath('/products')
+  revalidatePath('/management')
   return result
 }
 
@@ -56,6 +91,7 @@ export async function getWageRates() {
 export async function addWageRate(data: { employeeId?: number, loomId?: number, productId?: number, ratePerPiece: number, effectiveFrom: Date }) {
   const result = await prisma.wageRate.create({ data })
   revalidatePath('/rates')
+  revalidatePath('/management')
   return result
 }
 
@@ -75,7 +111,7 @@ export async function updateSettings(id: number, data: { bonusPercentage: number
 }
 
 // Production
-export async function addProduction(data: { date: Date, employeeId: number, loomId: number, productId: number, pieces: number, kg: number }) {
+export async function addProduction(data: { date: Date, employeeId: number, loomId: number, productId: number, pieces: number, kg: number, category?: string }) {
   // Find applicable rate
   // Rules for rate: matches employee, loom, product where available, closest effectiveFrom <= date
   const rates = await prisma.wageRate.findMany({

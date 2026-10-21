@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { addWageRate } from '@/app/actions'
 import { useRouter } from 'next/navigation'
+import DecimalInput from '@/app/components/DecimalInput'
 
 export default function RateForm({ employees, looms, products }: any) {
   const [employeeId, setEmployeeId] = useState('')
@@ -70,13 +71,10 @@ export default function RateForm({ employees, looms, products }: any) {
       </div>
       <div>
         <label className="block text-sm font-medium text-slate-700 mb-1">Rate per Piece (₹)</label>
-        <input 
-          type="number" 
-          step="0.01"
+        <DecimalInput 
           required 
           value={ratePerPiece} 
-          onChange={e => setRatePerPiece(e.target.value)} 
-          className="w-full px-3 py-2 border rounded-lg bg-slate-50"
+          onChange={setRatePerPiece} 
           placeholder="e.g. 2.50"
         />
       </div>

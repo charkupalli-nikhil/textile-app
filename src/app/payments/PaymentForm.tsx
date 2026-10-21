@@ -3,18 +3,19 @@
 import { useState } from 'react'
 import { addAdvance, addPayment } from '@/app/actions'
 import { useRouter } from 'next/navigation'
+import DecimalInput from '@/app/components/DecimalInput'
 
 export default function PaymentForm({ employees, defaultBonusPercent }: any) {
   const [type, setType] = useState<'advance' | 'payment'>('payment')
   const [date, setDate] = useState(new Date().toISOString().split('T')[0])
   const [employeeId, setEmployeeId] = useState('')
   const [amount, setAmount] = useState('')
-  const [bonusAdded, setBonusAdded] = useState('')
-  const [note, setNote] = useState('')
-  const [grey, setGrey] = useState('')
-  const [pattern, setPattern] = useState('')
-  const [majuri, setMajuri] = useState('')
   
+  // Bonus states
+  const [bonusMode, setBonusMode] = useState<'rupees' | 'percent'>('rupees')
+  const [bonusValue, setBonusValue] = useState('')
+  
+  const [note, setNote] = useState('')
   const [loading, setLoading] = useState(false)
   const router = useRouter()
 
@@ -32,24 +33,27 @@ export default function PaymentForm({ employees, defaultBonusPercent }: any) {
           note
         })
       } else {
+        let finalBonusAdded = 0
+        if (bonusValue) {
+          if (bonusMode === 'percent') {
+            finalBonusAdded = (Number(amount) * Number(bonusValue)) / 100
+          } else {
+            finalBonusAdded = Number(bonusValue)
+          }
+        }
+
         await addPayment({
           date: new Date(date),
           employeeId: Number(employeeId),
           amount: Number(amount),
-          bonusAdded: Number(bonusAdded || 0),
-          note,
-          grey,
-          pattern,
-          majuri
+          bonusAdded: finalBonusAdded,
+          note
         })
       }
       
       setAmount('')
-      setBonusAdded('')
+      setBonusValue('')
       setNote('')
-      setGrey('')
-      setPattern('')
-      setMajuri('')
       router.refresh()
     } catch (error: any) {
       console.error(error)
@@ -98,44 +102,41 @@ export default function PaymentForm({ employees, defaultBonusPercent }: any) {
       
       <div>
         <label className="block text-sm font-medium text-slate-700 mb-1">Amount (₹)</label>
-        <input 
-          type="number" 
-          step="0.01"
+        <DecimalInput 
           required 
           value={amount} 
-          onChange={e => setAmount(e.target.value)} 
-          className="w-full px-3 py-2 border rounded-lg bg-slate-50"
+          onChange={setAmount} 
+          placeholder="e.g. 1500.00"
         />
       </div>
 
       {type === 'payment' && (
-        <>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Bonus Given (₹)</label>
-            <input 
-              type="number" 
-              step="0.01"
-              value={bonusAdded} 
-              onChange={e => setBonusAdded(e.target.value)} 
-              className="w-full px-3 py-2 border rounded-lg bg-slate-50"
-              placeholder={`e.g. Calculated at ~${defaultBonusPercent}%`}
-            />
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Grey</label>
-              <input type="text" value={grey} onChange={e => setGrey(e.target.value)} className="w-full px-2 py-1.5 border rounded-md text-sm bg-slate-50" />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Pattern</label>
-              <input type="text" value={pattern} onChange={e => setPattern(e.target.value)} className="w-full px-2 py-1.5 border rounded-md text-sm bg-slate-50" />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Majuri</label>
-              <input type="text" value={majuri} onChange={e => setMajuri(e.target.value)} className="w-full px-2 py-1.5 border rounded-md text-sm bg-slate-50" />
+        <div>
+          <div className="flex items-center justify-between mb-1">
+            <label className="block text-sm font-medium text-slate-700">Bonus Given</label>
+            <div className="flex items-center space-x-1 bg-slate-100 p-0.5 rounded border">
+              <button 
+                type="button" 
+                onClick={() => setBonusMode('rupees')}
+                className={`px-2 py-0.5 text-xs font-medium rounded-sm ${bonusMode === 'rupees' ? 'bg-white shadow-sm' : 'text-slate-500'}`}
+              >
+                ₹
+              </button>
+              <button 
+                type="button" 
+                onClick={() => setBonusMode('percent')}
+                className={`px-2 py-0.5 text-xs font-medium rounded-sm ${bonusMode === 'percent' ? 'bg-white shadow-sm' : 'text-slate-500'}`}
+              >
+                %
+              </button>
             </div>
           </div>
-        </>
+          <DecimalInput 
+            value={bonusValue} 
+            onChange={setBonusValue} 
+            placeholder={bonusMode === 'percent' ? `e.g. ${defaultBonusPercent}` : "e.g. 500.00"}
+          />
+        </div>
       )}
 
       <div>
