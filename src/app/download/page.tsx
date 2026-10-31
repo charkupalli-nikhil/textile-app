@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Download, Monitor, CheckCircle, ShieldCheck, HardDrive, Sparkles, ArrowLeft, ExternalLink } from 'lucide-react';
 
 export default function DownloadPage() {
+  const GITHUB_RELEASE_DOWNLOAD_URL = 'https://github.com/charkupalli-nikhil/textile-app/releases/latest';
   const GOOGLE_DRIVE_INSTALLER_URL = 'https://drive.google.com/file/d/1CNVaEJ1Wgs3XkRXqlAP3IecvMN2Omdbc/view?usp=sharing';
   const DIRECT_DOWNLOAD_URL = 'https://drive.google.com/uc?export=download&id=1CNVaEJ1Wgs3XkRXqlAP3IecvMN2Omdbc';
 
@@ -18,7 +19,7 @@ export default function DownloadPage() {
           </Link>
           <span className="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            Production Ready v0.1.0
+            Production Ready v0.1.1
           </span>
         </div>
 
@@ -69,17 +70,17 @@ export default function DownloadPage() {
 
             <div className="space-y-2.5">
               <a 
-                href={GOOGLE_DRIVE_INSTALLER_URL}
+                href={GITHUB_RELEASE_DOWNLOAD_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-cyan-500/20 active:scale-95 transition-all"
               >
                 <Download size={18} />
-                <span>Download Installer (.exe)</span>
+                <span>Download Official Setup v0.1.1 (.exe)</span>
               </a>
               <div className="flex items-center justify-between text-[11px] text-slate-500 px-1">
-                <span>File: Textile Manager Pro Setup 0.1.0.exe</span>
-                <span>~182 MB</span>
+                <span>File: Textile Manager Pro Setup 0.1.1.exe</span>
+                <span>Production Installer</span>
               </div>
             </div>
           </div>

@@ -1,11 +1,41 @@
 const { app, BrowserWindow, Menu, shell, dialog } = require('electron');
 const path = require('path');
 const http = require('http');
+const fs = require('fs');
 
 let mainWindow = null;
 let serverInstance = null;
 const isDev = process.env.NODE_ENV !== 'production' && !app.isPackaged;
 const PORT = process.env.PORT || 3000;
+
+function setupUserData() {
+  try {
+    const userDataPath = app.getPath('userData');
+    if (!fs.existsSync(userDataPath)) {
+      fs.mkdirSync(userDataPath, { recursive: true });
+    }
+    const dbPath = path.join(userDataPath, 'dev.db');
+    const possibleBundledDbs = [
+      path.join(__dirname, '..', 'prisma', 'dev.db'),
+      process.resourcesPath ? path.join(process.resourcesPath, 'dev.db') : null,
+      path.resolve(process.cwd(), 'prisma', 'dev.db'),
+    ].filter(Boolean);
+
+    if (!fs.existsSync(dbPath)) {
+      for (const bundledDb of possibleBundledDbs) {
+        if (fs.existsSync(bundledDb)) {
+          fs.copyFileSync(bundledDb, dbPath);
+          console.log(`Copied seed database to ${dbPath}`);
+          break;
+        }
+      }
+    }
+    const normalizedDbUri = `file:${dbPath.replace(/\\/g, '/')}`;
+    process.env.DATABASE_URL = normalizedDbUri;
+  } catch (err) {
+    console.error('Error initializing user database:', err);
+  }
+}
 
 function checkServerRunning(url) {
   return new Promise((resolve) => {
@@ -62,6 +92,7 @@ async function startEmbeddedServer() {
 }
 
 async function createWindow() {
+  setupUserData();
   mainWindow = new BrowserWindow({
     width: 1440,
     height: 920,

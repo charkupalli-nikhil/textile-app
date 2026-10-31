@@ -1,0 +1,79 @@
+name: Build Textile Manager Pro Desktop Installer
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows Desktop App
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Prepare Database & Prisma Client
+        run: |
+          npx prisma generate
+          npx prisma db push --accept-data-loss
+        env:
+          DATABASE_URL: "file:./dev.db"
+
+      - name: Build Next.js Production App
+        run: npx next build
+
+      - name: Build Electron Desktop Installer & Portable Executable
+        run: npx electron-builder --win --x64
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Textile-Manager-Pro-Setup-v0.1.1
+          path: |
+            dist/*.exe
+            dist/*.zip
+          retention-days: 30
+
+      - name: Create or Update GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        with:
+          tag_name: v0.1.1
+          name: "Textile Manager Pro v0.1.1 — Client Release"
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          body: |
+            # 🚀 Textile Manager Pro v0.1.1 (Windows)
+            
+            Official native Windows desktop installation package for clients, factory owners, and weaving managers.
+            
+            ### 📦 Download Files
+            - **`Textile Manager Pro Setup 0.1.1.exe`**: Standard Windows installer (Recommended). Automatically creates desktop & Start Menu shortcuts.
+            - **`Textile-Manager-Pro-Portable.zip`**: Zero-install standalone version. Extract and run immediately on any Windows PC.
+            
+            ### ✨ Enhancements in this release
+            - **Resolved Main Process Crash**: Fixed JavaScript syntax error on startup.
+            - **Offline-First Persistence**: Database files and Excel records safely isolated to user AppData for multi-user Windows permission compatibility.
+            - **Enhanced Startup Resilience**: Automatic embedded server verification with user-friendly error diagnostics.
+          files: |
+            dist/*.exe
+            dist/*.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
