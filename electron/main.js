@@ -133,6 +133,24 @@ async function createWindow() {
     mainWindow.show();
   });
 
+  // Auto-recover from any initial Next.js server warm-up 500
+  mainWindow.webContents.on('did-finish-load', () => {
+    mainWindow.webContents.executeJavaScript('document.body ? document.body.innerText : ""').then((text) => {
+      if (text && text.trim() === 'Internal Server Error') {
+        console.log('Detected temporary 500 during warm-up, auto-reloading...');
+        setTimeout(() => {
+          if (mainWindow) mainWindow.reload();
+        }, 1500);
+      }
+    }).catch(() => {});
+  });
+
+  mainWindow.webContents.on('did-fail-load', () => {
+    setTimeout(() => {
+      if (mainWindow) mainWindow.loadURL(appUrl);
+    }, 1500);
+  });
+
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('http://') || url.startsWith('https://')) {
       shell.openExternal(url);
