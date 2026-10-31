@@ -83,12 +83,7 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Textile Manager Pro"
     },
-    "asar": true,
-    "asarUnpack": [
-      "node_modules/@prisma/**",
-      "node_modules/.prisma/**",
-      "node_modules/xlsx/**"
-    ]
+    "asar": false
   },
   "description": "Enterprise Textile Weaving & Wages Management System",
   "author": "Textile Management"

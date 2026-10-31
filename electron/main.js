@@ -1,4 +1,4 @@
-﻿const { app, BrowserWindow, Menu, shell, dialog } = require('electron');
+const { app, BrowserWindow, Menu, shell, dialog } = require('electron');
 const path = require('path');
 const http = require('http');
 
@@ -55,7 +55,7 @@ async function startEmbeddedServer() {
 
     serverInstance.listen(PORT, (err) => {
       if (err) return reject(err);
-      console.log(Textile Manager server ready on http://localhost:);
+      console.log(`Textile Manager server ready on http://localhost:${PORT}`);
       resolve(PORT);
     });
   });
@@ -78,7 +78,7 @@ async function createWindow() {
     show: false,
   });
 
-  const appUrl = http://localhost:;
+  const appUrl = `http://localhost:${PORT}`;
 
   try {
     const isRunning = await checkServerRunning(appUrl);
@@ -90,6 +90,10 @@ async function createWindow() {
     mainWindow.loadURL(appUrl);
   } catch (err) {
     console.error('Error starting server / loading URL:', err);
+    dialog.showErrorBox(
+      'Startup Error',
+      'Failed to start embedded server:\n' + (err && err.message ? err.message : String(err))
+    );
     mainWindow.loadURL(appUrl);
   }
 
@@ -159,6 +163,11 @@ function setupMenu() {
   const menu = Menu.buildFromTemplate(template);
   Menu.setApplicationMenu(menu);
 }
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err);
+  dialog.showErrorBox('Textile Manager Pro Error', (err && (err.stack || err.message)) || String(err));
+});
 
 const gotTheLock = app.requestSingleInstanceLock();
 

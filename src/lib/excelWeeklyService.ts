@@ -128,8 +128,13 @@ export interface WeekMeta {
 }
 
 function getWorkbook(): any {
-  const primary = path.resolve(process.cwd(), 'wages 26-27.xlsx');
-  const fallback = path.resolve(process.cwd(), 'wages 26-27.backup.xlsx');
+  const resourcesPath = (process as any).resourcesPath;
+  const primary = resourcesPath && fs.existsSync(path.join(resourcesPath, 'wages 26-27.xlsx'))
+    ? path.join(resourcesPath, 'wages 26-27.xlsx')
+    : path.resolve(process.cwd(), 'wages 26-27.xlsx');
+  const fallback = resourcesPath && fs.existsSync(path.join(resourcesPath, 'wages 26-27.backup.xlsx'))
+    ? path.join(resourcesPath, 'wages 26-27.backup.xlsx')
+    : path.resolve(process.cwd(), 'wages 26-27.backup.xlsx');
   const target = fs.existsSync(primary) ? primary : fallback;
   try {
     const buf = fs.readFileSync(target);
