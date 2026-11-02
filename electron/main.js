@@ -74,17 +74,26 @@ function waitForServer(url, timeoutMs = 60000) {
 async function startEmbeddedServer() {
   const appDir = path.join(__dirname, '..');
   const next = require('next');
-  const nextApp = next({ dev: isDev, dir: appDir });
+  const nextApp = next({ dev: isDev, dir: appDir, hostname: 'localhost', port: PORT });
   const handle = nextApp.getRequestHandler();
 
   await nextApp.prepare();
 
   return new Promise((resolve, reject) => {
-    serverInstance = http.createServer((req, res) => {
-      handle(req, res);
+    serverInstance = http.createServer(async (req, res) => {
+      try {
+        await handle(req, res);
+      } catch (err) {
+        console.error('Next.js Request Error:', err);
+        if (!res.headersSent) {
+          res.statusCode = 500;
+          res.setHeader('content-type', 'text/html; charset=utf-8');
+          res.end(`<html><body style="background:#020617;color:#f8fafc;font-family:sans-serif;padding:40px;"><h2>Textile Manager Server Error</h2><p style="color:#ef4444;">${err && err.message ? err.message : String(err)}</p><pre style="background:#0f172a;padding:16px;border-radius:8px;overflow:auto;">${err && err.stack ? err.stack : ''}</pre></body></html>`);
+        }
+      }
     });
 
-    serverInstance.listen(PORT, (err) => {
+    serverInstance.listen(PORT, 'localhost', (err) => {
       if (err) return reject(err);
       console.log(`Textile Manager server ready on http://localhost:${PORT}`);
       resolve(PORT);
@@ -110,7 +119,7 @@ async function createWindow() {
     show: false,
   });
 
-  const appUrl = `http://localhost:${PORT}`;
+  const appUrl = `http://localhost:${PORT}/`;
 
   try {
     const isRunning = await checkServerRunning(appUrl);

@@ -1,6 +1,6 @@
 {
   "name": "textile-app",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -46,6 +46,7 @@
     "files": [
       "electron/**/*",
       "package.json",
+      "next.config.mjs",
       "wages 26-27.xlsx",
       "wages 26-27.backup.xlsx",
       "prisma/**/*",

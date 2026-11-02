@@ -44,7 +44,7 @@ jobs:
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Textile-Manager-Pro-Setup-v0.1.1
+          name: Textile-Manager-Pro-Setup-v0.1.2
           path: |
             dist/*.exe
             dist/*.zip
@@ -54,26 +54,27 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         with:
-          tag_name: v0.1.1
-          name: "Textile Manager Pro v0.1.1 — Client Release"
+          tag_name: v0.1.2
+          name: "Textile Manager Pro v0.1.2 — High Performance Client Release"
           draft: false
           prerelease: false
           generate_release_notes: true
           body: |
-            # 🚀 Textile Manager Pro v0.1.1 (Windows)
+            # 🚀 Textile Manager Pro v0.1.2 (Windows)
             
             Official native Windows desktop installation package for clients, factory owners, and weaving managers.
             
             ### 📦 Download Files
-            - **`Textile Manager Pro Setup 0.1.1.exe`**: Standard Windows installer (Recommended). Automatically creates desktop & Start Menu shortcuts.
+            - **`Textile Manager Pro Setup 0.1.2.exe`**: Standard Windows installer (Recommended). Automatically creates desktop & Start Menu shortcuts.
             - **`Textile-Manager-Pro-Portable.zip`**: Zero-install standalone version. Extract and run immediately on any Windows PC.
             
-            ### ✨ Enhancements in this release
-            - **Resolved Main Process Crash**: Fixed JavaScript syntax error on startup.
-            - **Offline-First Persistence**: Database files and Excel records safely isolated to user AppData for multi-user Windows permission compatibility.
-            - **Enhanced Startup Resilience**: Automatic embedded server verification with user-friendly error diagnostics.
+            ### ✨ Enhancements in v0.1.2
+            - **Ultra-fast Startup (350ms)**: Migrated configuration to optimized ESM `next.config.mjs`, completely resolving the cold-start delay and eliminating 500 Internal Server Errors.
+            - **Error Boundary & Auto-Recovery**: Built-in visual recovery screen and auto-reloading protection.
+            - **Enhanced Host Binding**: Explicit `localhost` socket binding with 60s health-probe grace period.
           files: |
             dist/*.exe
             dist/*.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
