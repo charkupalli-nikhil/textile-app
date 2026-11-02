@@ -40,19 +40,20 @@ function setupUserData() {
 function checkServerRunning(url) {
   return new Promise((resolve) => {
     const req = http.get(url, (res) => {
-      resolve(res.statusCode === 200 || res.statusCode === 304 || res.statusCode === 404);
+      res.resume();
+      resolve(res.statusCode === 200 || res.statusCode === 304);
     });
     req.on('error', () => {
       resolve(false);
     });
-    req.setTimeout(1200, () => {
+    req.setTimeout(8000, () => {
       req.destroy();
       resolve(false);
     });
   });
 }
 
-function waitForServer(url, timeoutMs = 45000) {
+function waitForServer(url, timeoutMs = 60000) {
   const startTime = Date.now();
   return new Promise((resolve, reject) => {
     const check = () => {
@@ -62,7 +63,7 @@ function waitForServer(url, timeoutMs = 45000) {
         } else if (Date.now() - startTime > timeoutMs) {
           reject(new Error('Timeout waiting for server at ' + url));
         } else {
-          setTimeout(check, 600);
+          setTimeout(check, 800);
         }
       });
     };
@@ -118,6 +119,7 @@ async function createWindow() {
       await startEmbeddedServer();
     }
     await waitForServer(appUrl);
+    await new Promise((r) => setTimeout(r, 600));
     mainWindow.loadURL(appUrl);
   } catch (err) {
     console.error('Error starting server / loading URL:', err);
