@@ -41,10 +41,29 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Verify Bundled Prisma Client & Database
+        shell: pwsh
+        run: |
+          $appDir = "dist/win-unpacked/resources/app"
+          $prismaDefault = "$appDir/node_modules/.prisma/client/default.js"
+          $prismaEngine = "$appDir/node_modules/.prisma/client/query_engine-windows.dll.node"
+          if (-not (Test-Path $prismaDefault)) { throw "Missing bundled Prisma client: $prismaDefault" }
+          if (-not (Test-Path $prismaEngine)) { throw "Missing bundled Prisma query engine: $prismaEngine" }
+          $env:DATABASE_URL = "file:" + (Resolve-Path "$appDir/prisma/dev.db").Path.Replace('\', '/')
+          $env:VERIFY_APP_DIR = (Resolve-Path $appDir).Path
+          @'
+          const path = require('path');
+          const { PrismaClient } = require(path.join(process.env.VERIFY_APP_DIR, 'node_modules/@prisma/client'));
+          const p = new PrismaClient();
+          p.employee.count()
+            .then(c => { console.log('Verified Prisma employee count:', c); return p.$disconnect(); })
+            .catch(e => { console.error(e); process.exit(1); });
+          '@ | node -
+
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Textile-Manager-Pro-Setup-v0.1.2
+          name: Textile-Manager-Pro-Setup-v0.1.3
           path: |
             dist/*.exe
             dist/*.zip
@@ -54,24 +73,24 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         with:
-          tag_name: v0.1.2
-          name: "Textile Manager Pro v0.1.2 — High Performance Client Release"
+          tag_name: v0.1.3
+          name: "Textile Manager Pro v0.1.3 — Prisma Database Fix"
           draft: false
           prerelease: false
           generate_release_notes: true
           body: |
-            # 🚀 Textile Manager Pro v0.1.2 (Windows)
+            # 🚀 Textile Manager Pro v0.1.3 (Windows)
             
             Official native Windows desktop installation package for clients, factory owners, and weaving managers.
             
             ### 📦 Download Files
-            - **`Textile Manager Pro Setup 0.1.2.exe`**: Standard Windows installer (Recommended). Automatically creates desktop & Start Menu shortcuts.
+            - **`Textile Manager Pro Setup 0.1.3.exe`**: Standard Windows installer (Recommended). Automatically creates desktop & Start Menu shortcuts.
             - **`Textile-Manager-Pro-Portable.zip`**: Zero-install standalone version. Extract and run immediately on any Windows PC.
             
-            ### ✨ Enhancements in v0.1.2
-            - **Ultra-fast Startup (350ms)**: Migrated configuration to optimized ESM `next.config.mjs`, completely resolving the cold-start delay and eliminating 500 Internal Server Errors.
-            - **Error Boundary & Auto-Recovery**: Built-in visual recovery screen and auto-reloading protection.
-            - **Enhanced Host Binding**: Explicit `localhost` socket binding with 60s health-probe grace period.
+            ### 🛠️ Bug Fixes in v0.1.3
+            - **Fixed Blank / Internal Server Error on Daily Production, Payments & Management**: Explicitly bundled `node_modules/.prisma/client` (including the Windows SQLite query engine) into the packaged Electron app.
+            - **Added CI Verification Step**: Build now verifies the packaged Prisma client can query the bundled SQLite database before publishing.
+            - **Prevented Infinite Warm-Up Reload Loop**: Capped automatic 500 reload retries in `electron/main.js`.
           files: |
             dist/*.exe
             dist/*.zip

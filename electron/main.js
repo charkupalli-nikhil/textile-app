@@ -144,11 +144,13 @@ async function createWindow() {
     mainWindow.show();
   });
 
-  // Auto-recover from any initial Next.js server warm-up 500
+  // Auto-recover from any initial Next.js server warm-up 500 (capped to prevent infinite loops)
+  let warmUpReloads = 0;
   mainWindow.webContents.on('did-finish-load', () => {
     mainWindow.webContents.executeJavaScript('document.body ? document.body.innerText : ""').then((text) => {
-      if (text && text.trim() === 'Internal Server Error') {
-        console.log('Detected temporary 500 during warm-up, auto-reloading...');
+      if (text && text.trim() === 'Internal Server Error' && warmUpReloads < 2) {
+        warmUpReloads += 1;
+        console.log(`Detected temporary 500 during warm-up, auto-reloading (${warmUpReloads}/2)...`);
         setTimeout(() => {
           if (mainWindow) mainWindow.reload();
         }, 1500);
